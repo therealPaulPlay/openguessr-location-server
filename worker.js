@@ -28,9 +28,7 @@ let locations = workerData.locations;
 let currentIndex = workerData.currentIndex;
 
 // Ensure the custom temp directory exists
-if (!fs.existsSync(TEMP_DIR)) {
-    fs.mkdirSync(TEMP_DIR, { recursive: true });
-}
+if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR, { recursive: true });
 
 let browser;
 let context;
@@ -145,6 +143,7 @@ async function launchBrowser() {
                         }, (data, status) => {
                             if (status === "OK") {
                                 const location = data.location.latLng;
+                                const panoId = data.location.pano;
                                 const firstLink = data.links && data.links[0];
 
                                 // If no description, randomly reject (Trekker panorama) (unofficial coverage also usually lacks that description)
@@ -167,7 +166,7 @@ async function launchBrowser() {
                                     : null;
                                 const heading = linkHeading !== null ? linkHeading : centerHeading;
 
-                                resolve([location.lat(), location.lng(), { heading }]);
+                                resolve([location.lat(), location.lng(), { heading, panoramaId: panoId }]);
                             } else {
                                 reject(status);
                             }
@@ -338,9 +337,8 @@ async function updateLocations() {
                     loc[0] === location[0] && loc[1] === location[1]
                 );
 
-                if (isDuplicate) {
-                    console.log("Duplicate coordinate pair rejected:", location);
-                } else {
+                if (isDuplicate) console.log("Duplicate coordinate pair rejected:", location);
+                else {
                     if (locations.length < locationLimit) {
                         // Array isn't full yet, so add the new location
                         locations.push(location);
